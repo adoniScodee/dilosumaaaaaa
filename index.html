@@ -1,0 +1,1355 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>Mertcan ❤️ Dilana | Sonsuzluk Evreni</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Cinzel:wght@600;800&family=Montserrat:wght@300;400;600;700&family=Great+Vibes&display=swap');
+
+  * {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+    user-select: none;
+    -webkit-user-select: none;
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  html, body {
+    width: 100%;
+    height: 100%;
+    overflow: hidden;
+    background: #06010a;
+    font-family: 'Montserrat', sans-serif;
+    color: #fff;
+  }
+
+  /* ==================== LOCK SCREEN ==================== */
+  #lock-screen {
+    position: fixed;
+    top: 0;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    width: 100%;
+    height: 100%;
+    z-index: 9999;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    background: radial-gradient(circle at 50% 25%, #2b0620 0%, #110212 55%, #050008 100%);
+    transition: opacity 1s cubic-bezier(0.22, 1, 0.36, 1), transform 1s cubic-bezier(0.22, 1, 0.36, 1), visibility 1s;
+    padding: 16px;
+    overflow-y: auto;
+  }
+
+  #lock-screen.unlocked {
+    opacity: 0;
+    transform: scale(1.15);
+    pointer-events: none !important;
+    visibility: hidden;
+  }
+
+  #lock-bg-canvas {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    pointer-events: none !important;
+    z-index: 1;
+  }
+
+  .lock-container {
+    position: relative;
+    z-index: 20;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    width: 100%;
+    max-width: 360px;
+    margin: auto;
+  }
+
+  .lock-emblem {
+    width: 58px;
+    height: 58px;
+    margin-bottom: 10px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    animation: pulseGlow 2.4s infinite ease-in-out;
+  }
+
+  @keyframes pulseGlow {
+    0%, 100% { transform: scale(1); filter: drop-shadow(0 0 14px rgba(255, 42, 112, 0.75)); }
+    50% { transform: scale(1.12); filter: drop-shadow(0 0 28px rgba(255, 77, 148, 1)); }
+  }
+
+  .lock-title {
+    font-family: 'Great Vibes', cursive;
+    font-size: 2.5rem;
+    background: linear-gradient(135deg, #fff 10%, #ff9ec4 55%, #ff2a70 100%);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    text-align: center;
+    line-height: 1.15;
+    margin-bottom: 4px;
+  }
+
+  .lock-subtitle {
+    font-size: 0.78rem;
+    letter-spacing: 2.2px;
+    text-transform: uppercase;
+    color: rgba(255, 200, 222, 0.8);
+    margin-bottom: 18px;
+    text-align: center;
+  }
+
+  /* 6 Heart Indicators */
+  .pin-hearts {
+    display: flex;
+    gap: 14px;
+    margin-bottom: 10px;
+    height: 28px;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .pin-heart {
+    width: 22px;
+    height: 22px;
+    transition: transform 0.22s cubic-bezier(0.34, 1.56, 0.64, 1), filter 0.22s ease;
+  }
+
+  .pin-heart svg {
+    width: 100%;
+    height: 100%;
+    fill: rgba(255, 255, 255, 0.15);
+    stroke: rgba(255, 115, 165, 0.7);
+    stroke-width: 1.6;
+    transition: all 0.22s ease;
+  }
+
+  .pin-heart.filled {
+    transform: scale(1.28);
+    filter: drop-shadow(0 0 10px #ff2a70);
+  }
+
+  .pin-heart.filled svg {
+    fill: #ff2a70;
+    stroke: #ffb3cf;
+  }
+
+  .pin-hearts.shake {
+    animation: shakeError 0.48s cubic-bezier(.36,.07,.19,.97) both;
+  }
+
+  .pin-hearts.shake .pin-heart svg {
+    fill: #ff1744;
+    stroke: #ff8a80;
+  }
+
+  @keyframes shakeError {
+    10%, 90% { transform: translate3d(-3px, 0, 0); }
+    20%, 80% { transform: translate3d(5px, 0, 0); }
+    30%, 50%, 70% { transform: translate3d(-7px, 0, 0); }
+    40%, 60% { transform: translate3d(7px, 0, 0); }
+  }
+
+  .lock-status {
+    min-height: 22px;
+    font-size: 0.82rem;
+    font-weight: 600;
+    color: #ff80ab;
+    letter-spacing: 0.5px;
+    margin-bottom: 18px;
+    text-align: center;
+  }
+
+  /* Heart Keypad Grid */
+  .keypad {
+    display: grid;
+    grid-template-columns: repeat(3, 78px);
+    gap: 12px 18px;
+    justify-content: center;
+    align-items: center;
+    position: relative;
+    z-index: 50;
+  }
+
+  .heart-key {
+    position: relative;
+    width: 78px;
+    height: 74px;
+    background: transparent;
+    border: none;
+    cursor: pointer !important;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    outline: none;
+    transition: transform 0.12s ease;
+    touch-action: manipulation;
+    z-index: 55;
+  }
+
+  .heart-key:active, .heart-key.pressed {
+    transform: scale(0.88);
+  }
+
+  .heart-key svg {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    fill: rgba(255, 42, 112, 0.22);
+    stroke: rgba(255, 130, 178, 0.65);
+    stroke-width: 1.6;
+    filter: drop-shadow(0 6px 14px rgba(0, 0, 0, 0.5));
+    transition: fill 0.15s ease, stroke 0.15s ease;
+    pointer-events: none;
+  }
+
+  .heart-key:hover svg {
+    fill: rgba(255, 42, 112, 0.38);
+    stroke: rgba(255, 190, 215, 0.95);
+  }
+
+  .heart-key:active svg, .heart-key.pressed svg {
+    fill: rgba(255, 42, 112, 0.85);
+    stroke: #fff;
+  }
+
+  .heart-key span {
+    position: relative;
+    z-index: 2;
+    font-size: 1.35rem;
+    font-weight: 700;
+    color: #fff;
+    margin-top: -5px;
+    text-shadow: 0 2px 8px rgba(0, 0, 0, 0.75);
+    pointer-events: none;
+  }
+
+  .heart-key.action-key svg {
+    fill: rgba(255, 255, 255, 0.08);
+    stroke: rgba(255, 170, 205, 0.45);
+  }
+
+  .heart-key.action-key span {
+    font-size: 1rem;
+    color: #ffc2d9;
+  }
+
+  /* ==================== 3D UNIVERSE SCREEN ==================== */
+  #universe-screen {
+    position: fixed;
+    top: 0;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    z-index: 10;
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 1.2s ease 0.2s;
+    background: radial-gradient(circle at 50% 45%, #23041c 0%, #0d0110 60%, #040007 100%);
+  }
+
+  #universe-screen.active {
+    opacity: 1;
+    pointer-events: auto;
+  }
+
+  #webgl-canvas {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    display: block;
+    touch-action: none;
+  }
+
+  /* Fallback CSS 3D Heart if WebGL is blocked on any device */
+  #css-fallback-heart {
+    display: none;
+    position: absolute;
+    top: 40%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    font-size: 110px;
+    filter: drop-shadow(0 0 35px #ff2a70);
+    animation: fallbackBeat 1.2s infinite ease-in-out;
+  }
+
+  @keyframes fallbackBeat {
+    0%, 100% { transform: translate(-50%, -50%) scale(1); }
+    25% { transform: translate(-50%, -50%) scale(1.18); }
+    45% { transform: translate(-50%, -50%) scale(1.05); }
+    65% { transform: translate(-50%, -50%) scale(1.22); }
+  }
+
+  /* Top Floating Header */
+  .top-hud {
+    position: absolute;
+    top: 22px;
+    left: 0;
+    right: 0;
+    z-index: 20;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    pointer-events: none;
+    padding: 0 16px;
+  }
+
+  .couple-badge {
+    background: rgba(25, 5, 22, 0.6);
+    border: 1px solid rgba(255, 115, 165, 0.45);
+    backdrop-filter: blur(12px);
+    -webkit-backdrop-filter: blur(12px);
+    padding: 8px 22px;
+    border-radius: 999px;
+    box-shadow: 0 8px 32px rgba(255, 20, 100, 0.3);
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    animation: floatSlow 4s ease-in-out infinite;
+  }
+
+  @keyframes floatSlow {
+    0%, 100% { transform: translateY(0); }
+    50% { transform: translateY(-5px); }
+  }
+
+  .couple-names {
+    font-family: 'Cinzel', serif;
+    font-size: 1.05rem;
+    font-weight: 800;
+    letter-spacing: 2px;
+    background: linear-gradient(90deg, #ffd1e3, #ff4d94, #ffd1e3);
+    background-size: 200% auto;
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    animation: shineText 4s linear infinite;
+  }
+
+  @keyframes shineText {
+    to { background-position: 200% center; }
+  }
+
+  .hint-pill {
+    margin-top: 8px;
+    font-size: 0.72rem;
+    color: rgba(255, 210, 230, 0.85);
+    letter-spacing: 1px;
+    text-shadow: 0 2px 6px rgba(0,0,0,0.8);
+  }
+
+  /* Bottom Romantic Card & Controls */
+  .bottom-hud {
+    position: absolute;
+    bottom: 22px;
+    left: 50%;
+    transform: translateX(-50%);
+    width: calc(100% - 32px);
+    max-width: 460px;
+    z-index: 20;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 12px;
+  }
+
+  .love-quote-card {
+    width: 100%;
+    background: linear-gradient(145deg, rgba(35, 6, 28, 0.7), rgba(14, 2, 16, 0.8));
+    border: 1px solid rgba(255, 110, 165, 0.45);
+    backdrop-filter: blur(14px);
+    -webkit-backdrop-filter: blur(14px);
+    border-radius: 22px;
+    padding: 16px 20px;
+    text-align: center;
+    box-shadow: 0 12px 40px rgba(0, 0, 0, 0.6), inset 0 0 20px rgba(255, 42, 112, 0.16);
+    cursor: pointer;
+    transition: transform 0.25s ease, border-color 0.25s ease;
+  }
+
+  .love-quote-card:hover {
+    border-color: rgba(255, 150, 195, 0.8);
+    transform: translateY(-2px);
+  }
+
+  .quote-text {
+    font-size: 0.94rem;
+    line-height: 1.55;
+    color: #ffe6f0;
+    font-weight: 400;
+    min-height: 44px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: opacity 0.35s ease;
+  }
+
+  .quote-tap {
+    margin-top: 6px;
+    font-size: 0.68rem;
+    text-transform: uppercase;
+    letter-spacing: 1.6px;
+    color: #ff80b3;
+    opacity: 0.9;
+  }
+
+  .action-buttons {
+    display: flex;
+    gap: 10px;
+    width: 100%;
+  }
+
+  .hud-btn {
+    flex: 1;
+    padding: 12px 14px;
+    border-radius: 16px;
+    border: 1px solid rgba(255, 120, 175, 0.45);
+    background: rgba(255, 42, 112, 0.28);
+    backdrop-filter: blur(10px);
+    -webkit-backdrop-filter: blur(10px);
+    color: #fff;
+    font-family: 'Montserrat', sans-serif;
+    font-size: 0.82rem;
+    font-weight: 600;
+    letter-spacing: 0.5px;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    box-shadow: 0 6px 20px rgba(255, 20, 95, 0.3);
+    transition: all 0.2s ease;
+  }
+
+  .hud-btn:hover {
+    background: rgba(255, 42, 112, 0.48);
+    transform: translateY(-2px);
+    box-shadow: 0 8px 25px rgba(255, 42, 112, 0.5);
+  }
+
+  .hud-btn:active {
+    transform: scale(0.96);
+  }
+
+  /* ==================== SECRET LETTER MODAL ==================== */
+  #letter-modal {
+    position: fixed;
+    top: 0;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    z-index: 50;
+    background: rgba(5, 0, 10, 0.78);
+    backdrop-filter: blur(10px);
+    -webkit-backdrop-filter: blur(10px);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 20px;
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.45s ease;
+  }
+
+  #letter-modal.open {
+    opacity: 1;
+    pointer-events: auto;
+  }
+
+  .letter-paper {
+    position: relative;
+    width: 100%;
+    max-width: 440px;
+    max-height: 82vh;
+    overflow-y: auto;
+    background: linear-gradient(160deg, #24061d 0%, #120213 100%);
+    border: 1px solid rgba(255, 130, 180, 0.45);
+    border-radius: 26px;
+    padding: 30px 24px 24px;
+    box-shadow: 0 20px 60px rgba(255, 25, 100, 0.35);
+    transform: translateY(24px) scale(0.95);
+    transition: transform 0.45s cubic-bezier(0.22, 1, 0.36, 1);
+  }
+
+  #letter-modal.open .letter-paper {
+    transform: translateY(0) scale(1);
+  }
+
+  .letter-header {
+    font-family: 'Great Vibes', cursive;
+    font-size: 2.3rem;
+    color: #ff85b8;
+    text-align: center;
+    margin-bottom: 14px;
+  }
+
+  .letter-body {
+    font-size: 0.93rem;
+    line-height: 1.75;
+    color: #fce4ec;
+    text-align: left;
+  }
+
+  .letter-body p {
+    margin-bottom: 12px;
+  }
+
+  .letter-sign {
+    margin-top: 18px;
+    text-align: right;
+    font-family: 'Great Vibes', cursive;
+    font-size: 1.9rem;
+    color: #ff4d94;
+  }
+
+  .close-letter {
+    margin-top: 18px;
+    width: 100%;
+    padding: 12px;
+    border-radius: 14px;
+    border: none;
+    background: linear-gradient(135deg, #ff2a70, #c2185b);
+    color: #fff;
+    font-weight: 700;
+    font-size: 0.88rem;
+    letter-spacing: 1px;
+    cursor: pointer;
+    box-shadow: 0 6px 20px rgba(255, 42, 112, 0.45);
+  }
+
+  /* Floating DOM Hearts on Burst */
+  .floating-dom-heart {
+    position: fixed;
+    pointer-events: none;
+    z-index: 45;
+    font-size: 22px;
+    animation: riseUp 2.6s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+  }
+
+  @keyframes riseUp {
+    0% { transform: translateY(0) scale(0.6) rotate(0deg); opacity: 1; }
+    100% { transform: translateY(-260px) scale(1.4) rotate(25deg); opacity: 0; }
+  }
+</style>
+</head>
+<body>
+
+<!-- ==================== LOCK SCREEN ==================== -->
+<div id="lock-screen">
+  <canvas id="lock-bg-canvas"></canvas>
+
+  <div class="lock-container">
+    <div class="lock-emblem">
+      <svg viewBox="0 0 24 24" width="54" height="54" fill="url(#emblemGrad)">
+        <defs>
+          <linearGradient id="emblemGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+            <stop offset="0%" stop-color="#ff80b3"/>
+            <stop offset="50%" stop-color="#ff2a70"/>
+            <stop offset="100%" stop-color="#9c0d45"/>
+          </linearGradient>
+        </defs>
+        <path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/>
+      </svg>
+    </div>
+
+    <h1 class="lock-title">Dilana'nın Kalbi</h1>
+    <p class="lock-subtitle">Özel Şifreyi Gir Güzelim</p>
+
+    <div class="pin-hearts" id="pin-hearts">
+      <div class="pin-heart"><svg viewBox="0 0 24 24"><path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/></svg></div>
+      <div class="pin-heart"><svg viewBox="0 0 24 24"><path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/></svg></div>
+      <div class="pin-heart"><svg viewBox="0 0 24 24"><path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/></svg></div>
+      <div class="pin-heart"><svg viewBox="0 0 24 24"><path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/></svg></div>
+      <div class="pin-heart"><svg viewBox="0 0 24 24"><path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/></svg></div>
+      <div class="pin-heart"><svg viewBox="0 0 24 24"><path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/></svg></div>
+    </div>
+
+    <div class="lock-status" id="lock-status">Mertcan'ın sana özel sürprizi...</div>
+
+    <!-- HEART KEYPAD WITH DATA-KEY ATTRIBUTES -->
+    <div class="keypad" id="keypad">
+      <button type="button" class="heart-key" data-key="1" data-freq="523.25">
+        <svg viewBox="0 0 24 24"><path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/></svg>
+        <span>1</span>
+      </button>
+      <button type="button" class="heart-key" data-key="2" data-freq="587.33">
+        <svg viewBox="0 0 24 24"><path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/></svg>
+        <span>2</span>
+      </button>
+      <button type="button" class="heart-key" data-key="3" data-freq="659.25">
+        <svg viewBox="0 0 24 24"><path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/></svg>
+        <span>3</span>
+      </button>
+      <button type="button" class="heart-key" data-key="4" data-freq="698.46">
+        <svg viewBox="0 0 24 24"><path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/></svg>
+        <span>4</span>
+      </button>
+      <button type="button" class="heart-key" data-key="5" data-freq="783.99">
+        <svg viewBox="0 0 24 24"><path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/></svg>
+        <span>5</span>
+      </button>
+      <button type="button" class="heart-key" data-key="6" data-freq="880.00">
+        <svg viewBox="0 0 24 24"><path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/></svg>
+        <span>6</span>
+      </button>
+      <button type="button" class="heart-key" data-key="7" data-freq="987.77">
+        <svg viewBox="0 0 24 24"><path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/></svg>
+        <span>7</span>
+      </button>
+      <button type="button" class="heart-key" data-key="8" data-freq="1046.50">
+        <svg viewBox="0 0 24 24"><path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/></svg>
+        <span>8</span>
+      </button>
+      <button type="button" class="heart-key" data-key="9" data-freq="1174.66">
+        <svg viewBox="0 0 24 24"><path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/></svg>
+        <span>9</span>
+      </button>
+      <button type="button" class="heart-key action-key" data-key="hint" data-freq="440">
+        <svg viewBox="0 0 24 24"><path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/></svg>
+        <span>?</span>
+      </button>
+      <button type="button" class="heart-key" data-key="0" data-freq="493.88">
+        <svg viewBox="0 0 24 24"><path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/></svg>
+        <span>0</span>
+      </button>
+      <button type="button" class="heart-key action-key" data-key="del" data-freq="392">
+        <svg viewBox="0 0 24 24"><path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/></svg>
+        <span>⌫</span>
+      </button>
+    </div>
+  </div>
+</div>
+
+<!-- ==================== 3D UNIVERSE SCREEN ==================== -->
+<div id="universe-screen">
+  <canvas id="webgl-canvas"></canvas>
+  <div id="css-fallback-heart">❤️</div>
+
+  <div class="top-hud">
+    <div class="couple-badge">
+      <span class="couple-names">MERTCAN ❤️ DİLANA</span>
+    </div>
+    <div class="hint-pill">✨ Kalbi çevir, dokun ve yıldızlara bak ✨</div>
+  </div>
+
+  <div class="bottom-hud">
+    <div class="love-quote-card" id="quote-card">
+      <div class="quote-text" id="quote-text">
+        "Sen hayatıma girdiğin an, bütün evrenim senin etrafında dönmeye başladı Dilana..."
+      </div>
+      <div class="quote-tap">Başka bir söz için karta dokun 💫</div>
+    </div>
+
+    <div class="action-buttons">
+      <button type="button" class="hud-btn" id="burst-btn">💖 Kalbine Dokun</button>
+      <button type="button" class="hud-btn" id="letter-btn">💌 Sana Mektup</button>
+      <button type="button" class="hud-btn" id="music-btn" style="flex: 0.45;">🎵</button>
+    </div>
+  </div>
+</div>
+
+<!-- ==================== SECRET LETTER MODAL ==================== -->
+<div id="letter-modal">
+  <div class="letter-paper">
+    <div class="letter-header">Canım Sevgilim Dilana,</div>
+    <div class="letter-body">
+      <p>Bu küçük evreni sadece ikimiz için, senin gülüşünü biraz daha fazla görebilmek için hazırladım.</p>
+      <p>Seninle geçen her an, en sıradan günü bile hayatımın en güzel anısına dönüştürüyor. Gözlerinin içine baktığımda bütün dünya duruyor; geriye sadece sen ve benim sana olan sevgim kalıyor.</p>
+      <p>İyi ki varsın, iyi ki benimlesin. Kalbim her atışında sadece senin adını fısıldıyor...</p>
+    </div>
+    <div class="letter-sign">Seni Çok Seven Mertcan ❤️</div>
+    <button type="button" class="close-letter" id="close-letter">Evrene Geri Dön ✨</button>
+  </div>
+</div>
+
+<script>
+(function() {
+  /* =========================================================
+     1. SOFT ROMANTIC WEB AUDIO SYNTHESIZER (SAFE WRAPPER)
+  ========================================================= */
+  var audioCtx = null;
+  var musicPlaying = false;
+  var musicInterval = null;
+
+  function initAudio() {
+    try {
+      if (!audioCtx) {
+        var AudioContextClass = window.AudioContext || window.webkitAudioContext;
+        if (AudioContextClass) {
+          audioCtx = new AudioContextClass();
+        }
+      }
+      if (audioCtx && audioCtx.state === 'suspended') {
+        audioCtx.resume();
+      }
+    } catch (e) {}
+  }
+
+  function playCrystalTone(freq, duration, volume) {
+    duration = duration || 0.25;
+    volume = volume || 0.08;
+    try {
+      initAudio();
+      if (!audioCtx) return;
+      var osc = audioCtx.createOscillator();
+      var gain = audioCtx.createGain();
+      osc.type = 'sine';
+      osc.frequency.setValueAtTime(freq, audioCtx.currentTime);
+      gain.gain.setValueAtTime(volume, audioCtx.currentTime);
+      gain.gain.exponentialRampToValueAtTime(0.0001, audioCtx.currentTime + duration);
+      osc.connect(gain);
+      gain.connect(audioCtx.destination);
+      osc.start();
+      osc.stop(audioCtx.currentTime + duration);
+    } catch (e) {}
+  }
+
+  function startAmbientMelody() {
+    if (musicPlaying) return;
+    initAudio();
+    musicPlaying = true;
+    var mBtn = document.getElementById('music-btn');
+    if (mBtn) mBtn.textContent = '🔊';
+    var chords = [
+      [220.00, 261.63, 329.63, 440.00],
+      [174.61, 220.00, 261.63, 349.23],
+      [261.63, 329.63, 392.00, 523.25],
+      [196.00, 246.94, 293.66, 392.00]
+    ];
+    var step = 0;
+    musicInterval = setInterval(function() {
+      if (!musicPlaying) return;
+      var chord = chords[Math.floor(step / 4) % chords.length];
+      var note = chord[step % chord.length];
+      playCrystalTone(note, 1.4, 0.045);
+      step++;
+    }, 520);
+  }
+
+  function toggleMusic() {
+    var mBtn = document.getElementById('music-btn');
+    if (musicPlaying) {
+      musicPlaying = false;
+      clearInterval(musicInterval);
+      if (mBtn) mBtn.textContent = '🔇';
+    } else {
+      startAmbientMelody();
+    }
+  }
+
+  /* =========================================================
+     2. LOCK SCREEN PARTICLES & BULLETPROOF KEYPAD LOGIC
+  ========================================================= */
+  var lockCanvas = document.getElementById('lock-bg-canvas');
+  var lCtx = lockCanvas ? lockCanvas.getContext('2d') : null;
+  var lockHearts = [];
+
+  function resizeLockCanvas() {
+    if (!lockCanvas) return;
+    lockCanvas.width = window.innerWidth;
+    lockCanvas.height = window.innerHeight;
+  }
+  window.addEventListener('resize', resizeLockCanvas);
+  resizeLockCanvas();
+
+  if (lockCanvas) {
+    for (var i = 0; i < 32; i++) {
+      lockHearts.push({
+        x: Math.random() * lockCanvas.width,
+        y: Math.random() * lockCanvas.height,
+        size: 6 + Math.random() * 14,
+        speedY: 0.3 + Math.random() * 0.8,
+        alpha: 0.1 + Math.random() * 0.35,
+        wobble: Math.random() * Math.PI * 2
+      });
+    }
+  }
+
+  function drawMiniHeart(ctx, x, y, s, alpha) {
+    ctx.save();
+    ctx.translate(x, y);
+    ctx.scale(s / 24, s / 24);
+    ctx.beginPath();
+    ctx.moveTo(0, 6);
+    ctx.bezierCurveTo(0, 0, -12, 0, -12, 8);
+    ctx.bezierCurveTo(-12, 15, 0, 20, 0, 24);
+    ctx.bezierCurveTo(0, 20, 12, 15, 12, 8);
+    ctx.bezierCurveTo(12, 0, 0, 0, 0, 6);
+    ctx.fillStyle = 'rgba(255, 65, 130, ' + alpha + ')';
+    ctx.fill();
+    ctx.restore();
+  }
+
+  var lockAnimActive = true;
+  function animateLockBg() {
+    if (!lockAnimActive || !lCtx || !lockCanvas) return;
+    lCtx.clearRect(0, 0, lockCanvas.width, lockCanvas.height);
+    for (var i = 0; i < lockHearts.length; i++) {
+      var h = lockHearts[i];
+      h.y -= h.speedY;
+      h.wobble += 0.02;
+      var wx = h.x + Math.sin(h.wobble) * 14;
+      if (h.y < -30) {
+        h.y = lockCanvas.height + 30;
+        h.x = Math.random() * lockCanvas.width;
+      }
+      drawMiniHeart(lCtx, wx, h.y, h.size, h.alpha);
+    }
+    requestAnimationFrame(animateLockBg);
+  }
+  animateLockBg();
+
+  var SECRET_PIN = "123456";
+  var enteredPin = "";
+  var pinContainer = document.getElementById('pin-hearts');
+  var pinHeartsEl = pinContainer ? pinContainer.children : [];
+  var statusEl = document.getElementById('lock-status');
+  var isUnlocking = false;
+
+  function updatePinDisplay() {
+    for (var i = 0; i < pinHeartsEl.length; i++) {
+      if (i < enteredPin.length) {
+        pinHeartsEl[i].classList.add('filled');
+      } else {
+        pinHeartsEl[i].classList.remove('filled');
+      }
+    }
+  }
+
+  function processKeyInput(val, freq, btnEl) {
+    if (isUnlocking) return;
+
+    if (btnEl) {
+      btnEl.classList.add('pressed');
+      setTimeout(function() { btnEl.classList.remove('pressed'); }, 150);
+    }
+
+    playCrystalTone(freq, 0.22, 0.08);
+    try { if (navigator.vibrate) navigator.vibrate(25); } catch (e) {}
+
+    if (val === 'hint') {
+      if (statusEl) {
+        statusEl.style.color = "#ff80ab";
+        statusEl.textContent = "İpucu: 1'den 6'ya kadar kalbinin ritmi ❤️";
+      }
+      return;
+    }
+
+    if (val === 'del') {
+      enteredPin = enteredPin.slice(0, -1);
+      updatePinDisplay();
+      return;
+    }
+
+    if (enteredPin.length < 6) {
+      enteredPin += String(val);
+      updatePinDisplay();
+    }
+
+    if (enteredPin.length === 6) {
+      if (enteredPin === SECRET_PIN) {
+        isUnlocking = true;
+        if (statusEl) {
+          statusEl.style.color = "#80ffea";
+          statusEl.textContent = "Hoş geldin sevgilim Dilana ❤️";
+        }
+        var notes = [523.25, 659.25, 783.99, 1046.50];
+        for (var nIdx = 0; nIdx < notes.length; nIdx++) {
+          (function(noteFreq, delay) {
+            setTimeout(function() { playCrystalTone(noteFreq, 0.5, 0.1); }, delay);
+          })(notes[nIdx], nIdx * 100);
+        }
+        setTimeout(unlockUniverse, 450);
+      } else {
+        if (statusEl) {
+          statusEl.style.color = "#ff5252";
+          statusEl.textContent = "Yanlış şifre güzelim, tekrar dene 💔";
+        }
+        if (pinContainer) pinContainer.classList.add('shake');
+        try { if (navigator.vibrate) navigator.vibrate([80, 50, 80]); } catch (e) {}
+        setTimeout(function() {
+          if (pinContainer) pinContainer.classList.remove('shake');
+          enteredPin = "";
+          updatePinDisplay();
+          if (statusEl) {
+            statusEl.style.color = "#ff80ab";
+            statusEl.textContent = "Mertcan'ın sana özel sürprizi...";
+          }
+        }, 650);
+      }
+    }
+  }
+
+  // Bind both click and pointerdown/touch events reliably without double firing
+  var keyButtons = document.querySelectorAll('.heart-key');
+  for (var bIdx = 0; bIdx < keyButtons.length; bIdx++) {
+    (function(btn) {
+      var lastTapTime = 0;
+      function triggerBtn(e) {
+        if (e) {
+          e.preventDefault();
+          e.stopPropagation();
+        }
+        var now = Date.now();
+        if (now - lastTapTime < 120) return;
+        lastTapTime = now;
+
+        var keyVal = btn.getAttribute('data-key');
+        var freqVal = parseFloat(btn.getAttribute('data-freq')) || 600;
+        processKeyInput(keyVal, freqVal, btn);
+      }
+      btn.addEventListener('pointerdown', triggerBtn);
+      btn.addEventListener('click', triggerBtn);
+    })(keyButtons[bIdx]);
+  }
+
+  // Desktop Keyboard Support
+  window.addEventListener('keydown', function(e) {
+    if (isUnlocking) return;
+    if (e.key >= '0' && e.key <= '9') {
+      processKeyInput(e.key, 600, null);
+    } else if (e.key === 'Backspace' || e.key === 'Delete') {
+      processKeyInput('del', 400, null);
+    }
+  });
+
+  function unlockUniverse() {
+    var lockScreen = document.getElementById('lock-screen');
+    var universeScreen = document.getElementById('universe-screen');
+    if (lockScreen) lockScreen.classList.add('unlocked');
+    if (universeScreen) universeScreen.classList.add('active');
+
+    setTimeout(function() {
+      lockAnimActive = false;
+      if (lockScreen) lockScreen.style.display = 'none';
+    }, 1050);
+
+    try {
+      initThreeUniverse();
+    } catch (err) {
+      var fb = document.getElementById('css-fallback-heart');
+      if (fb) fb.style.display = 'block';
+    }
+    startAmbientMelody();
+  }
+
+  /* =========================================================
+     3. THREE.JS 3D CRYSTAL HEART & GALAXY UNIVERSE
+  ========================================================= */
+  var universeInitialized = false;
+
+  function initThreeUniverse() {
+    if (universeInitialized) return;
+    universeInitialized = true;
+
+    if (typeof THREE === 'undefined') {
+      var fb = document.getElementById('css-fallback-heart');
+      if (fb) fb.style.display = 'block';
+      return;
+    }
+
+    var canvas = document.getElementById('webgl-canvas');
+    var scene = new THREE.Scene();
+    scene.fog = new THREE.FogExp2(0x090112, 0.032);
+
+    var camera = new THREE.PerspectiveCamera(55, window.innerWidth / window.innerHeight, 0.1, 1000);
+    camera.position.set(0, 0.4, 11.5);
+
+    var renderer = new THREE.WebGLRenderer({ canvas: canvas, antialias: true, alpha: true });
+    renderer.setSize(window.innerWidth, window.innerHeight);
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+    renderer.toneMapping = THREE.ACESFilmicToneMapping;
+    renderer.toneMappingExposure = 1.25;
+
+    var ambientLight = new THREE.AmbientLight(0xffb3d9, 0.7);
+    scene.add(ambientLight);
+
+    var pointLight1 = new THREE.PointLight(0xff1e6e, 3.2, 35);
+    pointLight1.position.set(5, 6, 7);
+    scene.add(pointLight1);
+
+    var pointLight2 = new THREE.PointLight(0x9d4edd, 2.6, 35);
+    pointLight2.position.set(-6, -4, 6);
+    scene.add(pointLight2);
+
+    var rimLight = new THREE.PointLight(0xffffff, 2.2, 30);
+    rimLight.position.set(0, 5, -8);
+    scene.add(rimLight);
+
+    function createHeartShape(scale) {
+      scale = scale || 1;
+      var shape = new THREE.Shape();
+      var x = 0, y = 0;
+      shape.moveTo(x, y + 1.5 * scale);
+      shape.bezierCurveTo(x, y + 1.5 * scale, x - 0.35 * scale, y + 2.5 * scale, x - 1.75 * scale, y + 2.5 * scale);
+      shape.bezierCurveTo(x - 3.5 * scale, y + 2.5 * scale, x - 3.5 * scale, y + 0.25 * scale, x - 3.5 * scale, y + 0.25 * scale);
+      shape.bezierCurveTo(x - 3.5 * scale, y - 1.5 * scale, x - 1.75 * scale, y - 3.1 * scale, x, y - 4.3 * scale);
+      shape.bezierCurveTo(x + 1.75 * scale, y - 3.1 * scale, x + 3.5 * scale, y - 1.5 * scale, x + 3.5 * scale, y + 0.25 * scale);
+      shape.bezierCurveTo(x + 3.5 * scale, y + 0.25 * scale, x + 3.5 * scale, y + 2.5 * scale, x + 1.75 * scale, y + 2.5 * scale);
+      shape.bezierCurveTo(x + 0.35 * scale, y + 2.5 * scale, x, y + 1.5 * scale, x, y + 1.5 * scale);
+      return shape;
+    }
+
+    var heartShape = createHeartShape(0.68);
+    var extrudeSettings = {
+      depth: 1.15,
+      bevelEnabled: true,
+      bevelSegments: 14,
+      steps: 2,
+      bevelSize: 0.48,
+      bevelThickness: 0.55
+    };
+
+    var heartGeo = new THREE.ExtrudeGeometry(heartShape, extrudeSettings);
+    heartGeo.center();
+
+    var heartMat = new THREE.MeshPhysicalMaterial({
+      color: 0xff1764,
+      emissive: 0x590022,
+      emissiveIntensity: 0.55,
+      metalness: 0.15,
+      roughness: 0.12,
+      clearcoat: 1.0,
+      clearcoatRoughness: 0.08,
+      reflectivity: 1.0
+    });
+
+    var heartGroup = new THREE.Group();
+    var mainHeart = new THREE.Mesh(heartGeo, heartMat);
+    heartGroup.add(mainHeart);
+
+    var wireGeo = new THREE.EdgesGeometry(heartGeo, 24);
+    var wireMat = new THREE.LineBasicMaterial({
+      color: 0xff9ec7,
+      transparent: true,
+      opacity: 0.28
+    });
+    var wireMesh = new THREE.LineSegments(wireGeo, wireMat);
+    wireMesh.scale.set(1.03, 1.03, 1.03);
+    heartGroup.add(wireMesh);
+
+    var ringGeo = new THREE.BufferGeometry();
+    var ringCount = 420;
+    var ringPositions = new Float32Array(ringCount * 3);
+    var ringColors = new Float32Array(ringCount * 3);
+    for (var i = 0; i < ringCount; i++) {
+      var angle = (i / ringCount) * Math.PI * 2 * 3;
+      var radius = 3.5 + Math.sin(i * 0.3) * 0.45 + (Math.random() - 0.5) * 0.4;
+      ringPositions[i * 3] = Math.cos(angle) * radius;
+      ringPositions[i * 3 + 1] = (Math.random() - 0.5) * 0.45;
+      ringPositions[i * 3 + 2] = Math.sin(angle) * radius;
+
+      var c = new THREE.Color().setHSL(0.92 + Math.random() * 0.06, 0.9, 0.72);
+      ringColors[i * 3] = c.r;
+      ringColors[i * 3 + 1] = c.g;
+      ringColors[i * 3 + 2] = c.b;
+    }
+    ringGeo.setAttribute('position', new THREE.BufferAttribute(ringPositions, 3));
+    ringGeo.setAttribute('color', new THREE.BufferAttribute(ringColors, 3));
+
+    var ringMat = new THREE.PointsMaterial({
+      size: 0.085,
+      vertexColors: true,
+      transparent: true,
+      opacity: 0.85,
+      blending: THREE.AdditiveBlending
+    });
+    var orbitRing = new THREE.Points(ringGeo, ringMat);
+    orbitRing.rotation.x = 0.42;
+    orbitRing.rotation.z = -0.25;
+    heartGroup.add(orbitRing);
+
+    scene.add(heartGroup);
+
+    var starGeo = new THREE.BufferGeometry();
+    var starCount = 1600;
+    var starPos = new Float32Array(starCount * 3);
+    var starCol = new Float32Array(starCount * 3);
+
+    for (var j = 0; j < starCount; j++) {
+      var r = 10 + Math.random() * 45;
+      var theta = Math.random() * Math.PI * 2;
+      var phi = Math.acos(2 * Math.random() - 1);
+      starPos[j * 3] = r * Math.sin(phi) * Math.cos(theta);
+      starPos[j * 3 + 1] = r * Math.sin(phi) * Math.sin(theta);
+      starPos[j * 3 + 2] = r * Math.cos(phi);
+
+      var isPink = Math.random() > 0.35;
+      var col = isPink
+        ? new THREE.Color().setHSL(0.91 + Math.random() * 0.07, 0.85, 0.75)
+        : new THREE.Color(0xffffff);
+      starCol[j * 3] = col.r;
+      starCol[j * 3 + 1] = col.g;
+      starCol[j * 3 + 2] = col.b;
+    }
+    starGeo.setAttribute('position', new THREE.BufferAttribute(starPos, 3));
+    starGeo.setAttribute('color', new THREE.BufferAttribute(starCol, 3));
+
+    var starMat = new THREE.PointsMaterial({
+      size: 0.14,
+      vertexColors: true,
+      transparent: true,
+      opacity: 0.85,
+      blending: THREE.AdditiveBlending
+    });
+    var starField = new THREE.Points(starGeo, starMat);
+    scene.add(starField);
+
+    var miniHearts = [];
+    var smallHeartGeo = new THREE.ExtrudeGeometry(createHeartShape(0.12), {
+      depth: 0.18,
+      bevelEnabled: true,
+      bevelSegments: 4,
+      bevelSize: 0.06,
+      bevelThickness: 0.06
+    });
+    smallHeartGeo.center();
+
+    for (var k = 0; k < 28; k++) {
+      var mMat = new THREE.MeshStandardMaterial({
+        color: k % 2 === 0 ? 0xff4d94 : 0xff9ec7,
+        emissive: 0x4a001f,
+        roughness: 0.25,
+        metalness: 0.3
+      });
+      var mesh = new THREE.Mesh(smallHeartGeo, mMat);
+      mesh.position.set(
+        (Math.random() - 0.5) * 18,
+        (Math.random() - 0.5) * 14,
+        (Math.random() - 0.5) * 12 - 2
+      );
+      mesh.rotation.set(Math.random() * Math.PI, Math.random() * Math.PI, 0);
+      mesh.userData = {
+        speedY: 0.008 + Math.random() * 0.012,
+        rotSpeed: 0.01 + Math.random() * 0.02,
+        phase: Math.random() * Math.PI * 2
+      };
+      scene.add(mesh);
+      miniHearts.push(mesh);
+    }
+
+    var burstParticles = [];
+    function spawn3DBurst(count) {
+      count = count || 30;
+      for (var b = 0; b < count; b++) {
+        var bMat = new THREE.MeshBasicMaterial({
+          color: Math.random() > 0.4 ? 0xff2a70 : 0xffcce0,
+          transparent: true,
+          opacity: 1
+        });
+        var p = new THREE.Mesh(smallHeartGeo, bMat);
+        p.position.set(0, 0.3, 0);
+        var speed = 0.08 + Math.random() * 0.16;
+        var bTheta = Math.random() * Math.PI * 2;
+        var bPhi = Math.random() * Math.PI;
+        p.userData = {
+          vx: Math.sin(bPhi) * Math.cos(bTheta) * speed,
+          vy: Math.abs(Math.cos(bPhi)) * speed + 0.04,
+          vz: Math.sin(bPhi) * Math.sin(bTheta) * speed,
+          life: 1.0
+        };
+        scene.add(p);
+        burstParticles.push(p);
+      }
+    }
+
+    var isDragging = false;
+    var prevX = 0, prevY = 0;
+    var targetRotY = 0, targetRotX = 0;
+    var extraBeat = 0;
+
+    canvas.addEventListener('pointerdown', function(e) {
+      isDragging = true;
+      prevX = e.clientX;
+      prevY = e.clientY;
+      extraBeat = 0.25;
+      playCrystalTone(659.25, 0.25, 0.05);
+    });
+
+    window.addEventListener('pointermove', function(e) {
+      if (!isDragging) return;
+      var dx = e.clientX - prevX;
+      var dy = e.clientY - prevY;
+      targetRotY += dx * 0.008;
+      targetRotX += dy * 0.006;
+      targetRotX = Math.max(-0.7, Math.min(0.7, targetRotX));
+      prevX = e.clientX;
+      prevY = e.clientY;
+    });
+
+    window.addEventListener('pointerup', function() {
+      isDragging = false;
+    });
+
+    window.addEventListener('resize', function() {
+      camera.aspect = window.innerWidth / window.innerHeight;
+      camera.updateProjectionMatrix();
+      renderer.setSize(window.innerWidth, window.innerHeight);
+    });
+
+    window.triggerHeartExplosion = function() {
+      extraBeat = 0.35;
+      spawn3DBurst(36);
+      playCrystalTone(880, 0.45, 0.08);
+      spawnFloatingEmojis();
+    };
+
+    var clock = new THREE.Clock();
+    function animate() {
+      requestAnimationFrame(animate);
+      var t = clock.getElapsedTime();
+
+      var cycle = (t * 1.35) % 1;
+      var beat1 = Math.exp(-Math.pow((cycle - 0.15) * 14, 2)) * 0.14;
+      var beat2 = Math.exp(-Math.pow((cycle - 0.32) * 16, 2)) * 0.09;
+      extraBeat *= 0.92;
+      var pulse = 1 + beat1 + beat2 + extraBeat;
+
+      mainHeart.scale.set(pulse, pulse, pulse);
+      wireMesh.scale.set(pulse * 1.03, pulse * 1.03, pulse * 1.03);
+
+      if (!isDragging) {
+        targetRotY += 0.005;
+      }
+      heartGroup.rotation.y += (targetRotY - heartGroup.rotation.y) * 0.08;
+      heartGroup.rotation.x += (targetRotX - heartGroup.rotation.x) * 0.08;
+      heartGroup.position.y = Math.sin(t * 1.6) * 0.18 + 0.35;
+
+      orbitRing.rotation.y -= 0.012;
+      starField.rotation.y = t * 0.025;
+      starField.rotation.x = Math.sin(t * 0.1) * 0.08;
+
+      for (var mIdx = 0; mIdx < miniHearts.length; mIdx++) {
+        var m = miniHearts[mIdx];
+        m.position.y += m.userData.speedY;
+        m.rotation.y += m.userData.rotSpeed;
+        m.position.x += Math.sin(t + m.userData.phase) * 0.004;
+        if (m.position.y > 8) {
+          m.position.y = -8;
+          m.position.x = (Math.random() - 0.5) * 18;
+        }
+      }
+
+      for (var pIdx = burstParticles.length - 1; pIdx >= 0; pIdx--) {
+        var p = burstParticles[pIdx];
+        p.position.x += p.userData.vx;
+        p.position.y += p.userData.vy;
+        p.position.z += p.userData.vz;
+        p.userData.vy -= 0.002;
+        p.rotation.y += 0.08;
+        p.userData.life -= 0.018;
+        p.material.opacity = Math.max(0, p.userData.life);
+        if (p.userData.life <= 0) {
+          scene.remove(p);
+          burstParticles.splice(pIdx, 1);
+        }
+      }
+
+      renderer.render(scene, camera);
+    }
+
+    animate();
+    setTimeout(function() { if (window.triggerHeartExplosion) window.triggerHeartExplosion(); }, 450);
+  }
+
+  function spawnFloatingEmojis() {
+    var emojis = ['❤️', '💖', '💕', '✨', '💗'];
+    for (var eIdx = 0; eIdx < 16; eIdx++) {
+      var el = document.createElement('div');
+      el.className = 'floating-dom-heart';
+      el.textContent = emojis[Math.floor(Math.random() * emojis.length)];
+      el.style.left = (15 + Math.random() * 70) + 'vw';
+      el.style.bottom = (18 + Math.random() * 20) + 'vh';
+      el.style.animationDelay = (Math.random() * 0.35) + 's';
+      document.body.appendChild(el);
+      (function(node) {
+        setTimeout(function() { node.remove(); }, 2900);
+      })(el);
+    }
+  }
+
+  /* =========================================================
+     4. ROMANTIC QUOTES & MODAL INTERACTIONS
+  ========================================================= */
+  var quotes = [
+    ""Sen hayatıma girdiğin an, bütün evrenim senin etrafında dönmeye başladı Dilana..."",
+    ""Gülüşün, karanlık geceme doğan en parlak yıldız gibi sevgilim."",
+    ""Kalbimde açan en güzel mucizesin; iyi ki benimsin Dilana ❤️"",
+    ""Bin defa dünyaya gelsem, her seferinde yine seni sever, yine seni seçerdim."",
+    ""Adın geçtiğinde bile kalbim bu ekrandaki gibi hızlanıyor güzelim..."",
+    ""Mertcan'ın dünyasındaki tek ve en değerli hazinesin Dilana ✨""
+  ];
+
+  var quoteIdx = 0;
+  var quoteCard = document.getElementById('quote-card');
+  var quoteText = document.getElementById('quote-text');
+
+  if (quoteCard && quoteText) {
+    quoteCard.addEventListener('click', function() {
+      quoteText.style.opacity = 0;
+      playCrystalTone(783.99, 0.25, 0.06);
+      setTimeout(function() {
+        quoteIdx = (quoteIdx + 1) % quotes.length;
+        quoteText.textContent = quotes[quoteIdx];
+        quoteText.style.opacity = 1;
+      }, 250);
+    });
+  }
+
+  var burstBtn = document.getElementById('burst-btn');
+  if (burstBtn) {
+    burstBtn.addEventListener('click', function() {
+      if (window.triggerHeartExplosion) {
+        window.triggerHeartExplosion();
+      } else {
+        spawnFloatingEmojis();
+      }
+    });
+  }
+
+  var letterModal = document.getElementById('letter-modal');
+  var letterBtn = document.getElementById('letter-btn');
+  var closeLetterBtn = document.getElementById('close-letter');
+
+  if (letterBtn && letterModal) {
+    letterBtn.addEventListener('click', function() {
+      letterModal.classList.add('open');
+      playCrystalTone(659.25, 0.35, 0.07);
+    });
+  }
+
+  if (closeLetterBtn && letterModal) {
+    closeLetterBtn.addEventListener('click', function() {
+      letterModal.classList.remove('open');
+    });
+  }
+
+  if (letterModal) {
+    letterModal.addEventListener('click', function(e) {
+      if (e.target === letterModal) letterModal.classList.remove('open');
+    });
+  }
+
+  var musicBtn = document.getElementById('music-btn');
+  if (musicBtn) {
+    musicBtn.addEventListener('click', toggleMusic);
+  }
+})();
+</script>
+
+<!-- Load Three.js asynchronously at the end so it NEVER blocks keypad script -->
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js" defer></script>
+</body>
+</html>
